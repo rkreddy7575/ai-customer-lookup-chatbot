@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -X POST http://localhost:8080/api/chat -H \"Content-Type: application/json\" -d '{\"\"message\"\":\"\"hi\"\"}')",
+      "Bash(curl -s -X POST http://localhost:8080/api/chat -H \"Content-Type: application/json\" -d '{\"\"message\"\":\"\"find customer john\"\"}')"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

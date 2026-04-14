@@ -1,0 +1,107 @@
+<div class="chat-wrapper">
+  <div class="chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="header-icon">
+        <mat-icon>support_agent</mat-icon>
+      </div>
+      <div class="header-text">
+        <h1>Customer Lookup</h1>
+        <span class="status-badge">
+          <span class="status-dot"></span>
+          Online
+        </span>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="message-list" #scrollContainer>
+      @if (messages.length === 0) {
+        <div class="welcome-screen">
+          <mat-icon class="welcome-icon">chat_bubble_outline</mat-icon>
+          <h2>How can I help you?</h2>
+          <p>Search for customers by name, email, or ID</p>
+          <div class="quick-actions">
+            <button mat-stroked-button (click)="quickAction('Show me all customers named John')">
+              <mat-icon>person_search</mat-icon>
+              Search by name
+            </button>
+            <button mat-stroked-button (click)="quickAction('Find customer with ID 1')">
+              <mat-icon>tag</mat-icon>
+              Lookup by ID
+            </button>
+          </div>
+        </div>
+      }
+
+      @for (msg of messages; track $index) {
+        <div class="message" [class.user]="msg.role === 'user'" [class.bot]="msg.role === 'bot'">
+          @if (msg.role === 'bot') {
+            <div class="avatar bot-avatar">
+              <mat-icon>smart_toy</mat-icon>
+            </div>
+          }
+          <div class="bubble">
+            <p class="content">{{ msg.content }}</p>
+
+            @if (msg.customers && msg.customers.length > 1) {
+              <div class="customer-cards">
+                @for (c of msg.customers; track c.customerId) {
+                  <div class="customer-card"
+                       (click)="selectCustomer(c)"
+                       (keydown.enter)="selectCustomer(c)"
+                       tabindex="0"
+                       role="button"
+                       [attr.aria-label]="'View details for ' + c.name">
+                    <div class="customer-card-avatar">{{ c.name.charAt(0) }}</div>
+                    <div class="customer-card-info">
+                      <span class="customer-name">{{ c.name }}</span>
+                      <span class="customer-email">{{ c.email }}</span>
+                    </div>
+                    <mat-icon class="customer-card-arrow">chevron_right</mat-icon>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          @if (msg.role === 'user') {
+            <div class="avatar user-avatar">
+              <mat-icon>person</mat-icon>
+            </div>
+          }
+        </div>
+      }
+
+      @if (loading) {
+        <div class="message bot">
+          <div class="avatar bot-avatar">
+            <mat-icon>smart_toy</mat-icon>
+          </div>
+          <div class="bubble typing-bubble">
+            <div class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-container">
+        <input
+          [(ngModel)]="userInput"
+          (keydown)="onKeydown($event)"
+          [disabled]="loading"
+          placeholder="Ask about a customer..."
+          autocomplete="off" />
+        <button class="send-btn"
+                (click)="send()"
+                [disabled]="loading || !userInput.trim()"
+                aria-label="Send message">
+          <mat-icon>send</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
